@@ -315,6 +315,8 @@
     <button class="btn btn-sm btn-outline" onclick="exportBetLog()">Export CSV</button>
     <button class="btn btn-sm btn-outline" onclick="openDashboard()">📊 Dashboard</button>
     <button class="btn btn-sm btn-outline" onclick="clearBetLog()">Clear Log</button>
+    <button class="btn btn-sm btn-outline" onclick="setupCloud()">☁ Backup</button>
+    <span id="cloud-status" style="font-size:12px;color:var(--text3);align-self:center;"></span>
   </div>
 
   <div class="table-wrap">
@@ -508,6 +510,111 @@ function saveState() {
       standings, betLog, seenGameIds: [...seenGameIds]
     }));
   } catch(e) {}
+  scheduleCloudSync();
+}
+
+// ============================================================ CLOUD BACKUP (Supabase via Netlify function)
+// The browser copy (localStorage) stays the fast, always-there view. Every change is also
+// saved online, and if this browser's copy is ever wiped it refills from the online copy on load.
+const SEASON = 2026;
+let cloudTimer = null;
+let pastSeasons = {}; // year -> {w, l}, loaded from the online backup
+
+function getPasscode() { try { return localStorage.getItem('mlb_admin_passcode') || ''; } catch(e) { return ''; } }
+
+function setCloudStatus(kind) {
+  const el = document.getElementById('cloud-status');
+  if (!el) return;
+  const t = {
+    ok: '☁ Backed up',
+    saving: '☁ Saving…',
+    readonly: '☁ View only — tap Backup to enable saving',
+    badpass: '☁ Wrong passcode — tap Backup to retry',
+    offline: '☁ Offline — will retry on next change',
+    off: '☁ Backup not set up'
+  };
+  el.textContent = t[kind] || '';
+}
+
+function betKey(b) { return b.type === 'season' ? `season:${b.abbr}` : String(b.gameId); }
+
+function toServerRow(b) {
+  const num = v => { const x = parseFloat(v); return isNaN(x) ? null : x; };
+  const ml = parseInt(b.vegasML, 10);
+  return {
+    season: SEASON, type: b.type, game_id: betKey(b),
+    date: b.date || null, matchup: b.matchup || null,
+    bet_on: b.betOn || null, bet_abbr: b.betAbbr || b.abbr || null,
+    away_abbr: b.awayAbbr || null, home_abbr: b.homeAbbr || null,
+    model_pct: num(b.modelPct), vegas_pct: num(b.vegasPct), edge: num(b.edge),
+    vegas_ml: isNaN(ml) ? null : ml,
+    result: b.result || 'P', score: b.score || null,
+    details: b
+  };
+}
+
+async function pushToCloud() {
+  const pass = getPasscode();
+  if (!pass) { setCloudStatus('readonly'); return; }
+  const rows = betLog
+    .filter(b => (b.type === 'season' && b.abbr) || (b.type === 'daily' && b.gameId))
+    .map(toServerRow);
+  if (!rows.length) { setCloudStatus('ok'); return; }
+  setCloudStatus('saving');
+  try {
+    const r = await fetch('/.netlify/functions/bets', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-passcode': pass },
+      body: JSON.stringify({ rows })
+    });
+    if (r.status === 401) { setCloudStatus('badpass'); return; }
+    if (r.status === 500) { setCloudStatus('off'); return; }
+    if (!r.ok) throw new Error(r.status);
+    setCloudStatus('ok');
+  } catch(e) { setCloudStatus('offline'); }
+}
+
+function scheduleCloudSync() {
+  clearTimeout(cloudTimer);
+  cloudTimer = setTimeout(pushToCloud, 1500);
+}
+
+async function syncFromCloud() {
+  try {
+    const r = await fetch(`/.netlify/functions/bets?season=${SEASON}&_t=${Date.now()}`);
+    if (!r.ok) throw new Error(r.status);
+    const data = await r.json();
+    pastSeasons = data.pastSeasons || {};
+    const byKey = new Map(betLog.map(b => [betKey(b), b]));
+    for (const row of (data.rows || [])) {
+      const k = betKey(row);
+      const mine = byKey.get(k);
+      if (!mine) {
+        betLog.push(row);
+        byKey.set(k, row);
+        if (row.type === 'daily' && row.gameId !== undefined) seenGameIds.add(row.gameId);
+      } else if (mine.result === 'P' && row.result && row.result !== 'P') {
+        mine.result = row.result; mine.score = row.score;
+      }
+    }
+    saveState(); // also pushes anything this browser has that the backup doesn't
+    buildSeasonTable();
+    buildBetLog();
+    if (!getPasscode()) setCloudStatus('readonly');
+  } catch(e) {
+    setCloudStatus(getPasscode() ? 'offline' : 'off');
+  }
+}
+
+function setupCloud() {
+  const cur = getPasscode();
+  const p = prompt(cur ? 'Backup passcode (leave empty to stop saving from this device):' : 'Enter your backup passcode:', '');
+  if (p === null) return;
+  try {
+    if (p.trim()) localStorage.setItem('mlb_admin_passcode', p.trim());
+    else localStorage.removeItem('mlb_admin_passcode');
+  } catch(e) {}
+  pushToCloud();
 }
 
 // ============================================================ UTILITIES
@@ -716,6 +823,7 @@ function buildSeasonTable() {
   // Compute all-time record
   let atW = 0, atL = 0;
   for (const h of HISTORY) { atW += h.w; atL += h.l; }
+  for (const y of Object.keys(pastSeasons)) { if (!HISTORY.some(h => String(h.year) === y)) { atW += pastSeasons[y].w; atL += pastSeasons[y].l; } }
   // Add 2026 bets
   let s26W = 0, s26L = 0;
   for (const b of betLog) {
@@ -735,8 +843,14 @@ function buildSeasonTable() {
     const cls = h.w > h.l ? 'yr-pos' : h.l > h.w ? 'yr-neg' : 'yr-neu';
     return `<div class="history-year"><span>${h.year}</span><span class="yr-rec ${cls}">${h.w}-${h.l}</span> <span class="yr-rec" style="color:var(--text3)">(${pct}%)</span></div>`;
   }).join('');
+  hp.innerHTML += Object.keys(pastSeasons).filter(y => !HISTORY.some(h => String(h.year) === y)).sort().map(y => {
+    const w = pastSeasons[y].w, l = pastSeasons[y].l;
+    const cls = w > l ? 'yr-pos' : l > w ? 'yr-neg' : 'yr-neu';
+    const pct = (w + l) ? (w/(w+l)*100).toFixed(0) : '0';
+    return `<div class="history-year"><span>${y}</span><span class="yr-rec ${cls}">${w}-${l}</span> <span class="yr-rec" style="color:var(--text3)">(${pct}%)</span></div>`;
+  }).join('');
   if (s26W + s26L > 0) {
-    hp.innerHTML += `<div class="history-year"><span>2026</span><span class="yr-rec ${s26W>s26L?'yr-pos':s26L>s26W?'yr-neg':'yr-neu'}">${s26W}-${s26L}</span></div>`;
+    hp.innerHTML += `<div class="history-year"><span>${SEASON}</span><span class="yr-rec ${s26W>s26L?'yr-pos':s26L>s26W?'yr-neg':'yr-neu'}">${s26W}-${s26L}</span></div>`;
   }
 
   // Build table
@@ -1349,7 +1463,7 @@ async function checkOutcomes() {
 }
 
 function clearBetLog() {
-  if (!confirm('Clear all bet log entries?')) return;
+  if (!confirm('Clear the bet log on this device? Your online backup is kept and comes back the next time you reload.')) return;
   betLog = betLog.filter(b => b.type === 'season');
   seenGameIds.clear();
   saveState();
@@ -1499,6 +1613,7 @@ function showTab(id) {
 loadState();
 buildSeasonTable();
 buildBetLog();
+syncFromCloud();
 </script>
 
 <!-- ============================================================ AUDIT DRAWER -->
