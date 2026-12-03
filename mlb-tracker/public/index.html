@@ -830,7 +830,10 @@ function buildSeasonTable() {
   for (const b of betLog) {
     if (b.type === 'season') { if (b.result === 'W') s26W++; if (b.result === 'L') s26L++; }
   }
-  atW += s26W; atL += s26L;
+  const hardCoded = HISTORY.find(h => h.year === SEASON);
+  if (hardCoded && s26W + s26L === 0) { s26W = hardCoded.w; s26L = hardCoded.l; }
+  if (!hardCoded) { atW += s26W; atL += s26L;
+  }
   const totalGames = atW + atL;
   document.getElementById('alltime-rec').textContent = `${atW}-${atL}`;
   document.getElementById('alltime-pct').textContent = totalGames ? `${(atW/totalGames*100).toFixed(1)}%` : '—';
@@ -850,7 +853,7 @@ function buildSeasonTable() {
     const pct = (w + l) ? (w/(w+l)*100).toFixed(0) : '0';
     return `<div class="history-year"><span>${y}</span><span class="yr-rec ${cls}">${w}-${l}</span> <span class="yr-rec" style="color:var(--text3)">(${pct}%)</span></div>`;
   }).join('');
-  if (s26W + s26L > 0) {
+  if (!hardCoded && s26W + s26L > 0) {
     hp.innerHTML += `<div class="history-year"><span>${SEASON}</span><span class="yr-rec ${s26W>s26L?'yr-pos':s26L>s26W?'yr-neg':'yr-neu'}">${s26W}-${s26L}</span></div>`;
   }
 
