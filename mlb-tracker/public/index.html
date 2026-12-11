@@ -517,7 +517,35 @@ function saveState() {
 // ============================================================ CLOUD BACKUP (Supabase via Netlify function)
 // The browser copy (localStorage) stays the fast, always-there view. Every change is also
 // saved online, and if this browser's copy is ever wiped it refills from the online copy on load.
-const SEASON = 2026;
+const SEASON = 2026;          // change to 2027 only when the 2027 TEAMS data (from the new Excel) is loaded
+
+// ---- Season length ------------------------------------------------------------------------
+// The model's numbers (team runs, WAR, projected wins in TEAMS) are always on a full 162-game scale.
+// For a shortened season, set GAMES_IN_SEASON to the real number of games. Season win-total projections,
+// pace, the bet flags and the season results are then prorated to that length. Nothing else changes.
+const GAMES_IN_SEASON = 162;
+// How many games the Vegas O/U numbers in TEAMS are for. Normally the same as the season length
+// (books post lines for the games actually scheduled). Set to 162 if you type in full-season lines.
+const VEGAS_GAMES = GAMES_IN_SEASON;
+// A team gets an Over/Under flag when the projection differs from Vegas by more than this many wins.
+// 5 wins is the Excel's rule for 162 games; it scales down with the season length.
+const BET_THRESHOLD = 5 * GAMES_IN_SEASON / 162;
+
+const projN  = t => t.proj * GAMES_IN_SEASON / 162;       // projected wins over the real season length
+const vegasN = t => t.vegas * GAMES_IN_SEASON / VEGAS_GAMES; // Vegas line on the real season-length scale
+const diffN  = t => projN(t) - vegasN(t);
+const betFor = t => { const d = diffN(t); return d > BET_THRESHOLD ? 'Over' : d < -BET_THRESHOLD ? 'Under' : 'No'; };
+const r2 = x => +x.toFixed(2);
+
+// Result of a team's season win-total bet once the team has played the full season, else null.
+function seasonOutcome(t) {
+  const bet = betFor(t);
+  const s = standings[t.abbr];
+  if (bet === 'No' || !s || (s.w + s.l) < GAMES_IN_SEASON) return null;
+  const line = vegasN(t);
+  if (s.w === line) return 'PUSH';
+  return ((bet === 'Over') === (s.w > line)) ? 'W' : 'L';
+}
 // The scheduled server run logs daily bets (so nothing is missed when the page is closed).
 // The page only displays them. Set to false to go back to logging from the page.
 const SERVER_LOGS_BETS = true;
@@ -867,6 +895,12 @@ function buildSeasonTable() {
   for (const b of betLog) {
     if (b.type === 'season') { if (b.result === 'W') s26W++; if (b.result === 'L') s26L++; }
   }
+  // Season bets are graded automatically once a team has played the full season
+  for (const t of TEAMS) {
+    if (betLog.some(b => b.type === 'season' && b.abbr === t.abbr)) continue;
+    const o = seasonOutcome(t);
+    if (o === 'W') s26W++; else if (o === 'L') s26L++;
+  }
   const hardCoded = HISTORY.find(h => h.year === SEASON);
   if (hardCoded && s26W + s26L === 0) { s26W = hardCoded.w; s26L = hardCoded.l; }
   if (!hardCoded) { atW += s26W; atL += s26L; }
@@ -896,6 +930,7 @@ function buildSeasonTable() {
   // Build table
   const container = document.getElementById('season-table-container');
   let html = '';
+  if (GAMES_IN_SEASON !== 162) html += `<div class="section-title">${GAMES_IN_SEASON}-game season — projections, pace and flags prorated from 162 games</div>`;
   let divs = [...new Set(TEAMS.map(t => t.div))];
   for (const div of divs) {
     html += `<div class="section-title">${div}</div>`;
@@ -906,21 +941,23 @@ function buildSeasonTable() {
       const sa = standings[a.abbr] || {w:0, l:0};
       const sb = standings[b.abbr] || {w:0, l:0};
       const gpA = sa.w + sa.l, gpB = sb.w + sb.l;
-      const paceA = gpA > 0 ? (sa.w / gpA) * 162 : a.proj;
-      const paceB = gpB > 0 ? (sb.w / gpB) * 162 : b.proj;
+      const paceA = gpA > 0 ? (sa.w / gpA) * GAMES_IN_SEASON : projN(a);
+      const paceB = gpB > 0 ? (sb.w / gpB) * GAMES_IN_SEASON : projN(b);
       return paceB - paceA;
     });
     for (const t of divTeams) {
       const s = standings[t.abbr] || {w:0, l:0};
       const gp = s.w + s.l;
-      const pace = gp > 0 ? ((s.w / gp) * 162).toFixed(1) : '—';
-      const vsPace = gp > 0 ? ((s.w/gp*162) - t.proj).toFixed(1) : '—';
+      const pace = gp > 0 ? ((s.w / gp) * GAMES_IN_SEASON).toFixed(1) : '—';
+      const vsPace = gp > 0 ? ((s.w/gp*GAMES_IN_SEASON) - projN(t)).toFixed(1) : '—';
       let paceClass = 'pace-on';
       if (vsPace !== '—') { paceClass = parseFloat(vsPace) > 2 ? 'pace-up' : parseFloat(vsPace) < -2 ? 'pace-dn' : 'pace-on'; }
-      const betClass = t.bet === 'Over' ? 'bet-over' : t.bet === 'Under' ? 'bet-under' : '';
-      const betLabel = t.bet === 'Over' ? '↑ Over' : t.bet === 'Under' ? '↓ Under' : '—';
-      const diffClass = t.diff > 0 ? 'diff-pos' : t.diff < 0 ? 'diff-neg' : '';
-      const diffSign = t.diff > 0 ? '+' : '';
+      const bet = betFor(t);
+      const diff = r2(diffN(t));
+      const betClass = bet === 'Over' ? 'bet-over' : bet === 'Under' ? 'bet-under' : '';
+      const betLabel = bet === 'Over' ? '↑ Over' : bet === 'Under' ? '↓ Under' : '—';
+      const diffClass = diff > 0 ? 'diff-pos' : diff < 0 ? 'diff-neg' : '';
+      const diffSign = diff > 0 ? '+' : '';
       // Season result from bet log
       const seasonBet = betLog.find(b => b.type === 'season' && b.abbr === t.abbr);
       let resultHtml = '';
@@ -928,16 +965,20 @@ function buildSeasonTable() {
         if (seasonBet.result === 'W') resultHtml = '<span class="tag tag-win">WIN</span>';
         else if (seasonBet.result === 'L') resultHtml = '<span class="tag tag-loss">LOSS</span>';
         else resultHtml = '<span class="tag tag-pending">PENDING</span>';
-      } else if (t.bet !== 'No') {
-        resultHtml = '<span class="tag tag-pending">PENDING</span>';
+      } else if (bet !== 'No') {
+        const o = seasonOutcome(t);
+        if (o === 'W') resultHtml = '<span class="tag tag-win">WIN</span>';
+        else if (o === 'L') resultHtml = '<span class="tag tag-loss">LOSS</span>';
+        else if (o === 'PUSH') resultHtml = '<span class="tag tag-pending">PUSH</span>';
+        else resultHtml = '<span class="tag tag-pending">PENDING</span>';
       }
       html += `<tr>
         <td><strong>${t.name}</strong></td>
         <td>${s.w}</td><td>${s.l}</td>
         <td><span class="${paceClass}">${pace}</span> <small style="color:var(--text3)">${vsPace !== '—' ? (parseFloat(vsPace)>0?'+':'')+vsPace : ''}</small></td>
-        <td>${t.proj}</td>
-        <td>${t.vegas}</td>
-        <td class="${diffClass}">${diffSign}${t.diff}</td>
+        <td>${r2(projN(t))}</td>
+        <td>${r2(vegasN(t))}</td>
+        <td class="${diffClass}">${diffSign}${diff}</td>
         <td class="${betClass}">${betLabel}</td>
         <td>${resultHtml}</td>
       </tr>`;
