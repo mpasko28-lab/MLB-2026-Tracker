@@ -2,37 +2,40 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>MLB Model Tracker</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
-<meta name="theme-color" content="#0a0e1a">
+<meta name="theme-color" content="#0F3BD6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MLB Model">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
   :root {
-    --bg: #0a0e1a;
-    --surface: #111827;
-    --surface2: #1a2235;
-    --border: #1e2d42;
-    --accent: #2563eb;
-    --accent2: #3b82f6;
-    --green: #16a34a;
-    --red: #dc2626;
-    --gold: #d97706;
-    --text: #e2e8f0;
-    --text2: #94a3b8;
-    --text3: #64748b;
-    --over: #22c55e;
-    --under: #ef4444;
-    --win: #16a34a;
-    --loss: #dc2626;
+    --bg: #0A2392;
+    --surface: rgba(255,255,255,0.10);
+    --surface2: rgba(255,255,255,0.14);
+    --border: rgba(255,255,255,0.22);
+    --accent: #00C2FF;
+    --accent2: #7FE3FF;
+    --green: #1FB872;
+    --red: #E5484D;
+    --gold: #FFC857;
+    --text: #FFFFFF;
+    --text2: #CBDAFF;
+    --text3: #9CB4F2;
+    --over: #3DDC97;
+    --under: #FF8A8A;
+    --win: #3DDC97;
+    --loss: #FF8A8A;
+    --glass: rgba(255,255,255,0.12);
+    --glass-border: rgba(255,255,255,0.25);
+    --shadow: 0 10px 28px rgba(2,10,70,0.40);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--bg); color: var(--text); font-family: 'Courier New', monospace; min-height: 100vh; }
+  body { background: #071668; color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif; min-height: 100vh; }
   
   /* HEADER */
   .header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 16px 20px; display: flex; align-items: center; gap: 16px; }
@@ -239,23 +242,157 @@
   .audit-bullpen-toggle { font-size:10px;color:var(--text3);cursor:pointer;user-select:none;margin-top:4px; }
   .audit-bullpen-list { display:none;margin-top:6px; }
   .audit-bullpen-list.open { display:block; }
+
+  /* ================= J THEME (cobalt glow) ================= */
+  body::before { content:''; position: fixed; inset: 0; z-index: -1;
+    background: radial-gradient(120% 60% at 50% 0%, #2F6BFF 0%, rgba(47,107,255,0) 70%), linear-gradient(180deg, #0F3BD6 0%, #0A2392 50%, #071668 100%); }
+  body { padding-bottom: calc(100px + env(safe-area-inset-bottom)); -webkit-font-smoothing: antialiased; }
+  .header { position: sticky; top: 0; z-index: 700; background: linear-gradient(180deg, rgba(15,59,214,0.62), rgba(15,59,214,0.30));
+    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-bottom: 1px solid rgba(255,255,255,0.14);
+    padding: calc(14px + env(safe-area-inset-top)) 20px 12px; }
+  .header-logo { font-size: 34px; font-weight: 800; letter-spacing: -0.8px; color: #fff; line-height: 1.1; }
+  .header-sub { font-size: 14px; color: #E3EEFF; letter-spacing: 0; text-transform: none; margin-top: 2px; }
+  .header-badge { background: rgba(255,255,255,0.18); color: #fff; border-radius: 999px; padding: 5px 11px; letter-spacing: .5px; }
+  /* bottom tab bar */
+  .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 800; overflow: visible; border: none; border-top: 1px solid rgba(255,255,255,0.18);
+    background: rgba(7,22,104,0.72); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); }
+  .tab { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0; border: none; text-transform: none;
+    letter-spacing: 0; font-size: 11px; font-weight: 500; color: #9CB4F2; -webkit-tap-highlight-color: transparent; }
+  .tab svg { width: 26px; height: 26px; stroke: currentColor; }
+  .tab.active { color: #7FE3FF; font-weight: 700; border: none; }
+  .tab:hover:not(.active) { color: #CBDAFF; }
+  .tab-content { padding: 14px 16px; max-width: 1100px; margin: 0 auto; }
+  /* glass surfaces */
+  .record-bar, .stat-card, .bucket-card, .pnl-container, .summary-panel, .upload-zone, .table-wrap, .game-card, .note {
+    background: var(--glass); border: 1px solid var(--glass-border); box-shadow: var(--shadow);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .record-bar { border-radius: 26px; padding: 16px 18px; }
+  .record-main { font-size: 34px; font-weight: 800; color: #fff; }
+  .record-sep { background: rgba(255,255,255,0.2); }
+  .stat-card, .bucket-card, .pnl-container, .summary-panel, .upload-zone { border-radius: 22px; }
+  .note { border-radius: 18px; border-left: 1px solid var(--glass-border); }
+  .table-wrap { border-radius: 22px; }
+  th { background: rgba(255,255,255,0.10); }
+  tr:hover td { background: rgba(255,255,255,0.05); }
+  td { border-bottom-color: rgba(255,255,255,0.10); }
+  .div-header td { background: rgba(255,255,255,0.10); }
+  .section-title { border-bottom-color: rgba(255,255,255,0.16); }
+  .upload-zone { border: 2px dashed rgba(127,227,255,0.55); }
+  .upload-zone.loaded { border-color: var(--over); }
+  .history-toggle, .history-year { background: rgba(255,255,255,0.14); border-radius: 999px; }
+  /* buttons */
+  .btn { background: var(--accent); color: #04204F; border-radius: 999px; padding: 10px 18px; letter-spacing: .3px; transition: transform .12s ease, box-shadow .12s ease; -webkit-tap-highlight-color: transparent; }
+  .btn:hover { opacity: 1; filter: brightness(1.06); }
+  .btn:active { transform: scale(0.97); box-shadow: inset 0 2px 6px rgba(0,0,0,0.3); filter: brightness(0.9); }
+  .btn-sm { padding: 8px 14px; }
+  .btn-outline { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid var(--glass-border); }
+  .btn-outline:hover { border-color: var(--accent2); color: var(--accent2); }
+  .btn-green { background: var(--green); color: #fff; } .btn-red { background: var(--red); color: #fff; }
+  /* game cards */
+  .games-grid { gap: 12px; }
+  .game-card { border-radius: 26px; }
+  .game-card.bet-flag { border-color: rgba(127,227,255,0.75); box-shadow: 0 0 0 1px rgba(127,227,255,0.35), 0 0 22px rgba(0,194,255,0.22), var(--shadow); }
+  .game-card.res-win { border-color: rgba(61,220,151,0.85); box-shadow: 0 0 0 1.5px rgba(61,220,151,0.40), 0 0 22px rgba(61,220,151,0.28), var(--shadow); }
+  .game-card.res-loss { border-color: rgba(255,138,138,0.85); box-shadow: 0 0 0 1.5px rgba(255,138,138,0.40), 0 0 22px rgba(255,138,138,0.25), var(--shadow); }
+  .game-card-header { background: transparent; border-bottom: none; padding: 14px 16px 0; }
+  .game-time { font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--text2); background: rgba(255,255,255,0.16); border-radius: 999px; padding: 5px 10px; }
+  .game-flag { background: var(--accent); color: #04204F; border-radius: 999px; padding: 5px 10px; font-size: 11px; letter-spacing: .3px; }
+  .game-flag.no-lineup { background: rgba(255,255,255,0.18); color: #fff; }
+  .game-body { padding: 12px 16px 16px; }
+  .team-name { font-size: 16px; font-weight: 800; }
+  .team-pct { font-size: 28px; font-weight: 800; letter-spacing: -1px; }
+  .team-pct.higher { color: var(--accent2); }
+  .detail-item { background: rgba(255,255,255,0.12); border-radius: 14px; padding: 8px 12px; }
+  @media (max-width: 768px) { .game-details { grid-template-columns: 1fr 1fr; } .detail-label { font-size: 10px; } }
+  .edge-bar { height: 6px; border-radius: 99px; background: rgba(255,255,255,0.16); overflow: hidden; margin-top: 12px; }
+  .edge-bar > i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #00C2FF, #7FE3FF); }
+  .edge-bar-label { font-size: 10px; color: var(--text3); margin-top: 4px; text-align: right; }
+  /* loading shimmer */
+  .skel-card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 26px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow); }
+  .skel { height: 14px; border-radius: 8px; background: linear-gradient(90deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.28) 50%, rgba(255,255,255,0.10) 100%); background-size: 200% 100%; animation: shimmer 1.3s linear infinite; }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+  /* season chips + record line */
+  .chip { display: inline-block; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,0.16); color: #fff; }
+  .chip.good { background: var(--over); color: #04240F; } .chip.bad { background: var(--under); color: #3A0A0A; }
+  .record-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .record-spark { width: 100%; margin-top: 4px; padding: 0 14px; box-sizing: border-box; }
+  .record-spark .axis { position: relative; height: 16px; margin-top: 2px; }
+  .record-spark .axis span { position: absolute; top: 0; transform: translateX(-50%); font-size: 10px; color: var(--text2); }
+  .record-spark .lbls.cap { justify-content: center; margin-top: 2px; font-size: 13px; } .record-spark .cap b { color: var(--accent2); margin-left: 2px; }
+  .record-spark svg { width: 100%; height: 70px; display: block; }
+  .record-spark .lbls { display: flex; justify-content: space-between; font-size: 11px; color: var(--text2); }
+  /* tags */
+  .tag { border-radius: 999px; padding: 4px 10px; font-size: 11px; letter-spacing: .3px; }
+  .tag-win { background: var(--over); color: #04240F; border: none; } .tag-loss { background: var(--under); color: #3A0A0A; border: none; }
+  .tag-pending { background: rgba(255,255,255,0.18); color: #fff; border: none; }
+  .plays-btn { background: none; border: none; color: var(--accent2); font-weight: 600; font-size: 13px; padding: 2px 0; }
+  /* bet log rows: glow by result; phone = card per bet */
+  #bet-log-body tr.row-win td:first-child { box-shadow: inset 3px 0 0 var(--over); }
+  #bet-log-body tr.row-loss td:first-child { box-shadow: inset 3px 0 0 var(--under); }
+  @media (max-width: 700px) {
+    .table-wrap.bl-wrap { background: none; border: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; overflow: visible; max-height: none; }
+    .bl-table, .bl-table tbody { display: block; width: 100%; }
+    .bl-table thead { display: none; }
+    #bet-log-body tr.bl-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px 8px; align-items: center; margin-bottom: 10px; padding: 12px 14px;
+      background: var(--glass); border: 1px solid var(--glass-border); border-radius: 26px; box-shadow: var(--shadow); }
+    #bet-log-body tr.bl-row.row-win { border-color: rgba(61,220,151,0.85); box-shadow: 0 0 0 1.5px rgba(61,220,151,0.35), 0 0 20px rgba(61,220,151,0.25), var(--shadow); }
+    #bet-log-body tr.bl-row.row-loss { border-color: rgba(255,138,138,0.85); box-shadow: 0 0 0 1.5px rgba(255,138,138,0.35), 0 0 20px rgba(255,138,138,0.22), var(--shadow); }
+    #bet-log-body tr.bl-row td { display: block; padding: 2px 0; border: none; white-space: normal; font-size: 12px; box-shadow: none !important; background: none !important; }
+    #bet-log-body tr.bl-row td::before { content: attr(data-l); display: block; font-size: 10px; color: var(--text3); letter-spacing: .3px; }
+    #bet-log-body tr.bl-row td.c-date, #bet-log-body tr.bl-row td.c-match, #bet-log-body tr.bl-row td.c-bet, #bet-log-body tr.bl-row td.c-result, #bet-log-body tr.bl-row td.c-plays { }
+    #bet-log-body tr.bl-row td.c-date::before, #bet-log-body tr.bl-row td.c-match::before, #bet-log-body tr.bl-row td.c-bet::before, #bet-log-body tr.bl-row td.c-result::before, #bet-log-body tr.bl-row td.c-plays::before { display: none; }
+    .c-date { grid-column: 1 / 3; grid-row: 1; color: var(--text2); }
+    .c-result { grid-column: 3 / 5; grid-row: 1; text-align: right; }
+    .c-bet { grid-column: 1 / 4; grid-row: 2; font-size: 18px !important; }
+    .c-plays { grid-column: 4; grid-row: 2; text-align: right; }
+    .c-match { grid-column: 1 / 5; grid-row: 3; color: var(--text2); margin-bottom: 6px; }
+    #bet-log-body tr.bl-row td.c-model, #bet-log-body tr.bl-row td.c-vegas, #bet-log-body tr.bl-row td.c-edge, #bet-log-body tr.bl-row td.c-ml,
+    #bet-log-body tr.bl-row td.c-wager, #bet-log-body tr.bl-row td.c-score, #bet-log-body tr.bl-row td.c-pnl { font-size: 13px; font-weight: 600; padding-top: 6px; }
+    .bet-log-header { grid-template-columns: repeat(2, 1fr); }
+  }
+  /* key plays bottom sheet */
+  .sheet-overlay { position: fixed; inset: 0; background: rgba(2,10,60,0.55); z-index: 940; opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .sheet-overlay.open { opacity: 1; pointer-events: all; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 950; max-height: 78vh; overflow-y: auto; padding: 10px 20px calc(24px + env(safe-area-inset-bottom));
+    border-radius: 30px 30px 0 0; background: rgba(10,35,146,0.92); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px);
+    border-top: 1px solid rgba(255,255,255,0.3); box-shadow: 0 -12px 40px rgba(2,10,70,0.5);
+    transform: translateY(105%); transition: transform .3s ease; max-width: 680px; margin: 0 auto; }
+  .sheet.open { transform: translateY(0); }
+  .sheet-grab { width: 44px; height: 5px; border-radius: 99px; background: rgba(255,255,255,0.4); margin: 0 auto 14px; }
+  .sheet-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .sheet-title { font-size: 24px; font-weight: 800; }
+  .sheet-done { background: none; border: none; color: var(--accent2); font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .sheet-sub { font-size: 13px; color: var(--text2); margin: 2px 0 10px; }
+  .play-row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid rgba(255,255,255,0.14); }
+  .play-row .pd { min-width: 58px; font-size: 18px; font-weight: 800; }
+  .play-row .pt { flex: 1 1 0; font-size: 14px; line-height: 1.35; }
+  .play-row .pt small { display: block; font-size: 12px; color: var(--text2); }
+  .play-row a, .sheet a { color: var(--accent2); font-weight: 600; text-decoration: none; white-space: nowrap; }
+  /* toast */
+  .toast { position: fixed; left: 16px; right: 16px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 960; margin: 0 auto; max-width: 420px; display: flex; align-items: center; gap: 10px;
+    padding: 12px 16px; border-radius: 999px; background: rgba(7,22,104,0.94); border: 1px solid rgba(127,227,255,0.5); box-shadow: 0 8px 24px rgba(2,10,70,0.5);
+    font-size: 14px; font-weight: 600; opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .25s, transform .25s; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast .ok { width: 22px; height: 22px; border-radius: 99px; background: var(--over); color: #04240F; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; flex: none; }
+  @media (prefers-reduced-motion: reduce) { .skel, .sheet, .toast, .btn { animation: none; transition: none; } }
 </style>
 </head>
 <body>
 
 <div class="header">
   <div>
-    <div class="header-logo">⚾ MLB 2026</div>
-    <div class="header-sub">Win Total Model</div>
+    <div class="header-logo" id="page-title">Season Tracker</div>
+    <div class="header-sub" id="page-sub">Win total model</div>
   </div>
-  <div class="header-badge">LIVE</div>
+  <div class="header-badge">⚾ LIVE</div>
 </div>
 
 <div class="tabs">
-  <div class="tab active" onclick="showTab('season')">Season Tracker</div>
-  <div class="tab" onclick="showTab('daily')">Daily Matchups</div>
-  <div class="tab" onclick="showTab('betlog')">Bet Log</div>
-  <div class="tab" onclick="showTab('upload')">Upload & Summary</div>
+  <div class="tab active" onclick="showTab('season', this)"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Season</span></div>
+  <div class="tab" onclick="showTab('daily', this)"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6.2 6.8c2 1.6 2 8.8 0 10.4M17.8 6.8c-2 1.6-2 8.8 0 10.4"/></svg><span>Games</span></div>
+  <div class="tab" onclick="showTab('betlog', this)"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6.5h12M8 12h12M8 17.5h12"/><circle cx="4" cy="6.5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="17.5" r="1"/></svg><span>Bet Log</span></div>
+  <div class="tab" onclick="showTab('upload', this)"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg><span>Upload</span></div>
 </div>
 
 <!-- ============================================================ TAB 1: SEASON TRACKER -->
@@ -274,6 +411,8 @@
       <div class="record-pct" id="season-pct-display">-</div>
     </div>
     <button class="history-toggle" onclick="toggleHistory()">▼ Year-by-Year</button>
+    <div class="record-chips" id="record-chips" style="width:100%"></div>
+    <div class="record-spark" id="record-spark"></div>
     <div style="width:100%">
       <div class="history-panel" id="history-panel"></div>
     </div>
@@ -333,8 +472,8 @@
     <span id="cloud-status" style="font-size:12px;color:var(--text3);align-self:center;"></span>
   </div>
 
-  <div class="table-wrap">
-    <table>
+  <div class="table-wrap bl-wrap">
+    <table class="bl-table">
       <thead>
         <tr>
           <th>Date</th>
@@ -386,7 +525,7 @@
 
 <!-- ============================================================ TAB 4: UPLOAD & SUMMARY -->
 <div class="tab-content" id="tab-upload">
-  <div class="note">Upload your weekly FanGraphs Steamer RoS projections (Name, Team, WAR — CSV format). The 2025 actual WAR data and 2026 preseason projections are baked in. Upload only to refresh mid-season projections.</div>
+  <div class="note">Upload your monthly FanGraphs Steamer RoS projections (Name, Team, WAR — CSV format). The 2025 actual WAR data and 2026 preseason projections are baked in. Upload once at the start of each month to refresh the rest-of-season projections.</div>
   
   <div class="upload-grid">
     <div>
@@ -633,10 +772,12 @@ async function syncFromCloud() {
     const data = await r.json();
     pastSeasons = data.pastSeasons || {};
     const byKey = new Map(betLog.map(b => [betKey(b), b]));
+    const _newBets = [];
     for (const row of (data.rows || [])) {
       const k = betKey(row);
       const mine = byKey.get(k);
       if (!mine) {
+        if (row.type === 'daily' && row.result === 'P') _newBets.push(row);
         betLog.push(row);
         byKey.set(k, row);
         if (row.type === 'daily' && row.gameId !== undefined) seenGameIds.add(row.gameId);
@@ -647,6 +788,7 @@ async function syncFromCloud() {
     saveState(); // also pushes anything this browser has that the backup doesn't
     buildSeasonTable();
     buildBetLog();
+    if (_newBets.length && _newBets.length <= 2) showToast('Logged · ' + _newBets.map(r => `${r.betOn} ${formatML(r.vegasML)}`).join(', '));
     if (!getPasscode()) setCloudStatus('readonly');
   } catch(e) {
     setCloudStatus(getPasscode() ? 'offline' : 'off');
@@ -942,6 +1084,33 @@ function buildSeasonTable() {
     hp.innerHTML += `<div class="history-year"><span>${SEASON}</span><span class="yr-rec ${s26W>s26L?'yr-pos':s26L>s26W?'yr-neg':'yr-neu'}">${s26W}-${s26L}</span></div>`;
   }
 
+  // Streak chips + record-over-time line
+  {
+    const decided = betLog.filter(b => b.type === 'daily' && (b.result === 'W' || b.result === 'L')).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    const chips = [];
+    if (decided.length) {
+      const lastR = decided[decided.length - 1].result; let n = 0;
+      for (let i = decided.length - 1; i >= 0 && decided[i].result === lastR; i--) n++;
+      chips.push(`<span class="chip ${lastR === 'W' ? 'good' : 'bad'}">${lastR}${n}</span>`);
+      const l10 = decided.slice(-10), w10 = l10.filter(b => b.result === 'W').length;
+      chips.push(`<span class="chip">Last ${l10.length}: ${w10}–${l10.length - w10}</span>`);
+    }
+    document.getElementById('record-chips').innerHTML = chips.join('');
+    const yrs = HISTORY.map(h => ({ y: h.year, w: h.w, l: h.l }));
+    for (const y of Object.keys(pastSeasons).sort()) { if (!HISTORY.some(h => String(h.year) === y)) yrs.push({ y: +y, w: pastSeasons[y].w, l: pastSeasons[y].l }); }
+    if (!hardCoded && s26W + s26L > 0) yrs.push({ y: SEASON, w: s26W, l: s26L });
+    const spark = document.getElementById('record-spark');
+    if (yrs.length >= 2) {
+      // running total of (wins - losses): climbs whenever a year has more wins than losses
+      let run = 0; const cum = [0].concat(yrs.map(v => (run += v.w - v.l)));
+      const lo = Math.min(0, ...cum), hi = Math.max(0, ...cum), span = Math.max(1, hi - lo);
+      const yOf = v => (62 - (v - lo) / span * 54).toFixed(1);
+      const pts = cum.map((v, i) => `${(i / (cum.length - 1) * 320).toFixed(1)},${yOf(v)}`);
+      const net = cum[cum.length - 1];
+      spark.innerHTML = `<svg viewBox="0 0 320 70" preserveAspectRatio="none"><defs><linearGradient id="spk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FE3FF" stop-opacity="0.45"/><stop offset="1" stop-color="#7FE3FF" stop-opacity="0"/></linearGradient></defs><line x1="0" x2="320" y1="${yOf(0)}" y2="${yOf(0)}" stroke="rgba(255,255,255,0.35)" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/><polygon points="${pts.join(' ')} 320,70 0,70" fill="url(#spk)"/><polyline points="${pts.join(' ')}" fill="none" stroke="#7FE3FF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><div class="axis">${yrs.map((v, i) => `<span style="left:${((i + 1) / yrs.length * 100).toFixed(2)}%">${yrs.length > 9 ? "'" + String(v.y).slice(2) : v.y}</span>`).join('')}</div><div class="lbls cap"><span>Net wins by year: <b>${net >= 0 ? '+' : '−'}${Math.abs(net)}</b></span></div>`;
+    } else spark.innerHTML = '';
+  }
+
   // Build table
   const container = document.getElementById('season-table-container');
   let html = '';
@@ -1036,12 +1205,13 @@ async function loadTodaysGames() {
   const note = document.getElementById('daily-note');
   spinner.style.display = '';
   status.textContent = 'Loading games…';
-  container.innerHTML = '';
+  container.innerHTML = SKELETON_HTML;
   try {
     const [gamesData, rostersData] = await Promise.all([
       callFn('games', {}),
       callFn('roster', {})
     ]);
+    container.innerHTML = '';
     const games = gamesData.games || [];
     const rosters = rostersData.rosters || {};
     window._lastRosters = rosters;
@@ -1146,6 +1316,8 @@ function computeAndLogGame(g, rosters) {
   return g;
 }
 
+function hasLineupForBar(g) { return !!(g.awayLineup && g.homeLineup && g.awayLineup.length > 0 && g.homeLineup.length > 0); }
+
 function renderGameCard(g, rosters, container) {
   const awayTeam = TEAMS.find(t => t.abbr === g.awayAbbr);
   const homeTeam = TEAMS.find(t => t.abbr === g.homeAbbr);
@@ -1164,7 +1336,12 @@ function renderGameCard(g, rosters, container) {
   const homeHigher = g._homeWin !== null && g._homeWin > g._awayWin;
 
   const card = document.createElement('div');
-  card.className = 'game-card' + (g._betFlag ? ' bet-flag' : '');
+  const _bet = betLog.find(b => b.type === 'daily' && String(b.gameId) === String(g.gameId));
+  card.className = 'game-card' + (g._betFlag ? ' bet-flag' : '') + (_bet && _bet.result === 'W' ? ' res-win' : _bet && _bet.result === 'L' ? ' res-loss' : '');
+  // edge bar: full bar = 15% edge (the top stake bucket)
+  const _bestEdge = Math.max(g._awayEdge == null ? -1 : g._awayEdge, g._homeEdge == null ? -1 : g._homeEdge);
+  const edgeBarHtml = (hasLineupForBar(g) && _bestEdge > 0)
+    ? `<div class="edge-bar" title="Best edge ${(_bestEdge*100).toFixed(1)}% (full bar = 15%)"><i style="width:${Math.min(100, _bestEdge / 0.15 * 100).toFixed(1)}%"></i></div>` : '';
   {
     const dbg = document.createElement('div');
     dbg.style.cssText = 'font-size:10px;color:red;padding:4px;word-break:break-all;';
@@ -1260,6 +1437,7 @@ function renderGameCard(g, rosters, container) {
         ${mlSection}
         ${edgeSectionFull}
       </div>
+      ${edgeBarHtml}
     </div>
     ${checkWorkBtn}
   `;
@@ -1500,21 +1678,21 @@ function buildBetLog() {
       pnlStr = (wd.pnl >= 0 ? '+' : '') + '$' + wd.pnl.toFixed(2);
       pnlCls = wd.pnl >= 0 ? 'diff-pos' : 'diff-neg';
     }
-    return `<tr>
-      <td>${b.date}</td>
-      <td>${b.matchup}</td>
-      <td><strong>${b.betOn}</strong></td>
-      <td>${b.modelPct}%</td>
-      <td>${b.vegasPct}%</td>
-      <td class="${edgeCls}">+${b.edge}%</td>
-      <td>${formatML(b.vegasML)}</td>
-      <td>${wagerStr}</td>
-      <td>${b.score}</td>
-      <td>${resultHtml}</td>
-      <td class="${pnlCls}">${pnlStr}</td>
-      <td>${b.gameId ? `<button class="plays-btn" onclick="togglePlays('${String(b.gameId).replace(/[^0-9]/g,'')}', '${(b.betAbbr || '').replace(/[^A-Za-z]/g,'')}', '${(b.awayAbbr || '').replace(/[^A-Za-z]/g,'')}', this)">▶</button>` : ''}</td>
-    </tr>
-    <tr class="plays-row" id="plays-${String(b.gameId || '').replace(/[^0-9]/g,'')}" style="display:none"><td colspan="12"></td></tr>`;
+    const rowCls = b.result === 'W' ? 'row-win' : b.result === 'L' ? 'row-loss' : 'row-pending';
+    return `<tr class="bl-row ${rowCls}">
+      <td class="c-date" data-l="Date">${b.date}</td>
+      <td class="c-match" data-l="Matchup">${b.matchup}</td>
+      <td class="c-bet" data-l="Bet on"><strong>${b.betOn}</strong></td>
+      <td class="c-model" data-l="Model">${b.modelPct}%</td>
+      <td class="c-vegas" data-l="Vegas">${b.vegasPct}%</td>
+      <td class="c-edge ${edgeCls}" data-l="Edge">+${b.edge}%</td>
+      <td class="c-ml" data-l="Vegas ML">${formatML(b.vegasML)}</td>
+      <td class="c-wager" data-l="Wager">${wagerStr}</td>
+      <td class="c-score" data-l="Score">${b.score}</td>
+      <td class="c-result" data-l="Result">${resultHtml}</td>
+      <td class="c-pnl ${pnlCls}" data-l="P&amp;L">${pnlStr}</td>
+      <td class="c-plays">${b.gameId ? `<button class="plays-btn" onclick="togglePlays('${String(b.gameId).replace(/[^0-9]/g,'')}', '${(b.betAbbr || '').replace(/[^A-Za-z]/g,'')}', '${(b.awayAbbr || '').replace(/[^A-Za-z]/g,'')}', this)">▶ Plays</button>` : ''}</td>
+    </tr>`;
   }).join('');
 
   // P&L chart — only resolved bets
@@ -1562,30 +1740,38 @@ async function checkOutcomes() {
 }
 
 // Biggest win-probability swings of a game, with a video link each. Loaded only when you tap ▶.
+const playsCache = {};
+function closeSheet() {
+  document.getElementById('plays-sheet').classList.remove('open');
+  document.getElementById('sheet-overlay').classList.remove('open');
+}
+// Biggest win-probability swings of a game, with a video link each. Loaded only when you tap ▶ Plays.
 async function togglePlays(gameId, betAbbr, awayAbbr, btn) {
-  const row = document.getElementById('plays-' + gameId);
-  if (!row) return;
-  if (row.style.display !== 'none') { row.style.display = 'none'; btn.textContent = '▶'; return; }
-  row.style.display = '';
-  btn.textContent = '▼';
-  const cell = row.firstElementChild;
-  if (cell.dataset.loaded) return;
-  cell.textContent = 'Loading key plays…';
+  const sheet = document.getElementById('plays-sheet');
+  const body = document.getElementById('sheet-body');
+  const sub = document.getElementById('sheet-sub');
+  const entry = betLog.find(b => b.type === 'daily' && String(b.gameId) === String(gameId));
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  sub.textContent = entry ? `${entry.matchup}${entry.score && entry.score !== '—' ? ' · Final ' + entry.score : ''} · your side: ${entry.betOn}` : '';
+  document.getElementById('sheet-overlay').classList.add('open');
+  sheet.classList.add('open');
+  if (playsCache[gameId]) { body.innerHTML = playsCache[gameId]; return; }
+  body.textContent = 'Loading key plays…';
   try {
     const d = await callFn('plays', { gameId });
     const betIsAway = betAbbr && awayAbbr ? betAbbr === awayAbbr : null;
-    const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    if (!d.plays.length) { cell.innerHTML = 'No play data yet. <a href="' + esc(d.gamedayUrl) + '" target="_blank" rel="noopener">Open Gameday</a>'; return; }
-    cell.innerHTML = d.plays.map(p => {
+    if (!d.plays.length) { body.innerHTML = 'No play data yet. <a href="' + esc(d.gamedayUrl) + '" target="_blank" rel="noopener">Open Gameday</a>'; return; }
+    const html = d.plays.map(p => {
       const forBet = betIsAway === null ? null : (betIsAway ? p.awaySwing : p.homeSwing); // + = good for the team you bet on
-      const cls = forBet === null ? '' : forBet >= 0 ? 'play-good' : 'play-bad';
-      const sw = forBet === null ? Math.abs(p.homeSwing).toFixed(1) + '%' : (forBet >= 0 ? '+' : '') + forBet.toFixed(1) + '%';
-      const vid = p.videoUrl ? ' <a href="' + esc(p.videoUrl) + '" target="_blank" rel="noopener">▶ video</a>' : '';
-      return '<div class="play-item"><span class="' + cls + '">' + sw + '</span> ' + esc(p.inning || '') + (p.score ? ' (' + esc(p.score) + ')' : '') + ' — ' + esc(p.description) + vid + '</div>';
-    }).join('') + '<div class="play-item"><a href="' + esc(d.gamedayUrl) + '" target="_blank" rel="noopener">Full game on MLB Gameday</a>' + (d.final ? '' : ' (game not final yet)') + '</div>';
-    cell.dataset.loaded = '1';
+      const color = forBet === null ? 'var(--text)' : forBet >= 0 ? 'var(--over)' : 'var(--under)';
+      const sw = forBet === null ? Math.abs(p.homeSwing).toFixed(1) + '%' : (forBet >= 0 ? '+' : '−') + Math.abs(forBet).toFixed(1) + '%';
+      const vid = p.videoUrl ? '<a href="' + esc(p.videoUrl) + '" target="_blank" rel="noopener">▶ Watch</a>' : '';
+      return '<div class="play-row"><div class="pd" style="color:' + color + '">' + sw + '</div><div class="pt"><small>' + esc(p.inning || '') + (p.score ? ' (' + esc(p.score) + ')' : '') + '</small>' + esc(p.description) + '</div>' + vid + '</div>';
+    }).join('') + '<div class="play-row"><div class="pt"><a href="' + esc(d.gamedayUrl) + '" target="_blank" rel="noopener">Full game on MLB Gameday</a>' + (d.final ? '' : ' (game not final yet)') + '</div></div>';
+    body.innerHTML = html;
+    playsCache[gameId] = html;
   } catch (e) {
-    cell.textContent = 'Could not load plays right now. Try again in a moment.';
+    body.textContent = 'Could not load plays right now. Try again in a moment.';
   }
 }
 
@@ -1731,13 +1917,59 @@ function renderUploadSummary(type, data) {
 
 // ============================================================ TABS
 
-function showTab(id) {
+const TAB_TITLES = {
+  season: ['Season Tracker', () => `Win totals vs Vegas · ${GAMES_IN_SEASON} games`],
+  daily:  ['Daily Matchups', () => new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })],
+  betlog: ['Bet Log', () => { const n = betLog.filter(b => b.type === 'daily').length; return `${n} bet${n === 1 ? '' : 's'} logged`; }],
+  upload: ['Upload', () => 'Update WAR files'],
+};
+function setPageTitle(id) {
+  const t = TAB_TITLES[id]; if (!t) return;
+  document.getElementById('page-title').textContent = t[0];
+  document.getElementById('page-sub').textContent = t[1]();
+}
+function showTab(id, el) {
   document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
   document.getElementById('tab-' + id).classList.add('active');
-  event.target.classList.add('active');
-  if (id === 'betlog') buildBetLog();
+  const tabEl = el || (typeof event !== 'undefined' && event && (event.currentTarget || event.target));
+  if (tabEl && tabEl.closest) { const t = tabEl.closest('.tab'); if (t) t.classList.add('active'); }
+  if (id === 'betlog') { buildBetLog(); ['bl-wins', 'bl-losses', 'bl-record'].forEach(animateCount); }
+  setPageTitle(id);
+  window.scrollTo(0, 0);
 }
+
+// ---- small UI helpers (look & feel only) ----
+let _toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast'); if (!t) return;
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+function animateCount(elOrId) {
+  const el = typeof elOrId === 'string' ? document.getElementById(elOrId) : elOrId;
+  if (!el || el.dataset.counted) return;
+  const final = el.textContent;
+  if (!/^\d+(-\d+)?$/.test(final)) return;
+  el.dataset.counted = '1';
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const parts = final.split('-').map(Number);
+  if (parts.every(n => n === 0)) return;
+  const t0 = performance.now(), dur = 600;
+  let last = null;
+  function frame(now) {
+    // if something else rewrote the number meanwhile (a sync), leave its value alone
+    if (last !== null && el.textContent !== last) return;
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    const txt = parts.map(n => Math.round(n * e)).join('-');
+    el.textContent = txt; last = txt;
+    if (k < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+const SKELETON_HTML = Array.from({ length: 3 }, () => '<div class="skel-card"><div style="display:flex;justify-content:space-between"><div class="skel" style="width:90px;height:22px"></div><div class="skel" style="width:60px;height:22px;border-radius:99px"></div></div><div class="skel" style="width:70%"></div><div style="display:flex;gap:12px"><div class="skel" style="flex:1;height:34px"></div><div class="skel" style="flex:1;height:34px"></div><div class="skel" style="flex:1;height:34px"></div></div></div>').join('');
 
 // ============================================================ INIT
 
@@ -1746,9 +1978,19 @@ buildSeasonTable();
 buildBetLog();
 syncWarFromCloud();
 syncFromCloud();
+setPageTitle('season');
+['alltime-rec', 'season-rec-display'].forEach(animateCount);
 </script>
 
 <!-- ============================================================ AUDIT DRAWER -->
+<div class="sheet-overlay" id="sheet-overlay" onclick="closeSheet()"></div>
+<div class="sheet" id="plays-sheet" role="dialog" aria-label="Key plays">
+  <div class="sheet-grab"></div>
+  <div class="sheet-head"><div class="sheet-title">Key plays</div><button class="sheet-done" onclick="closeSheet()">Done</button></div>
+  <div class="sheet-sub" id="sheet-sub"></div>
+  <div id="sheet-body"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span class="ok">✓</span><span id="toast-msg"></span></div>
 <div class="dash-overlay" id="dash-overlay" onclick="closeDashboard()"></div>
 <div class="audit-drawer" id="dash-drawer" style="width:min(820px,100vw)">
   <div class="audit-drawer-header">
