@@ -406,7 +406,7 @@
     </div>
     <div class="record-sep"></div>
     <div>
-      <div class="record-label">2026 Season</div>
+      <div class="record-label"><span class="yr"></span> Season</div>
       <div class="record-main" id="season-rec-display">0-0</div>
       <div class="record-pct" id="season-pct-display">-</div>
     </div>
@@ -433,8 +433,8 @@
     <span class="status-msg" id="daily-status"></span>
   </div>
   <div class="note" id="daily-note">
-    Click "Load Today's Games" to fetch today's MLB lineups and run the model. Vegas ML lines from The Odds API are used to calculate edge. Games without a posted lineup will not be flagged as bets.
-    <br><br>⚾ Model compares today's starting lineup WAR'26 sum vs team's top-9 Steamer projections, and today's SP WAR'26×5 vs team's top-5 Steamer SP projections. Park factors and home field advantage (+20.25 RS / −20.25 RA) are applied.
+    <strong>Bets log themselves.</strong> A background job checks the games every 10 minutes. Once a game's lineups are posted and it has a saved Vegas line, it runs the model, logs a bet if the edge is positive, and grades the result after the game. Each game is logged once. This page just shows what the model sees: tap "Load Today's Games" to refresh the cards and pull in the latest bets. Refreshing never uses Odds API credits.
+    <br><br>⚾ <strong>How the model works:</strong> today's starting lineup WAR vs the team's top-9 Steamer projections, and today's starter's WAR ×5 vs the team's top-5 starters. Park factors and home field advantage (±20.25 runs) are applied. Edge = the model's win % minus the Vegas implied %, and bet size in the Bet Log scales with the edge. Games without posted lineups are not flagged.
   </div>
   <div class="games-grid" id="games-container"></div>
 </div>
@@ -525,11 +525,11 @@
 
 <!-- ============================================================ TAB 4: UPLOAD & SUMMARY -->
 <div class="tab-content" id="tab-upload">
-  <div class="note">Upload your monthly FanGraphs Steamer RoS projections (Name, Team, WAR — CSV format). The 2025 actual WAR data and 2026 preseason projections are baked in. Upload once at the start of each month to refresh the rest-of-season projections.</div>
+  <div class="note">Upload your monthly FanGraphs Steamer rest-of-season (RoS) projections (Name, Team, WAR — CSV format). Last season's actual WAR and this season's preseason projections are already built in, so you only need to upload to refresh the rest-of-season numbers. Do it once at the start of each month. With your passcode entered, uploads are saved online, so the automatic job and everyone viewing the site use the same numbers.</div>
   
   <div class="upload-grid">
     <div>
-      <div class="section-title">2026 Hitter Projections (RoS)</div>
+      <div class="section-title"><span class="yr"></span> Hitter Projections (RoS)</div>
       <div class="upload-zone" id="zone-hit26" onclick="document.getElementById('input-hit26').click()">
         <div class="upload-icon">📊</div>
         <div class="upload-title">Hitter WAR Projections</div>
@@ -539,7 +539,7 @@
       <button id="reset-hit26" class="btn btn-sm btn-outline" style="display:none;margin-top:8px" onclick="resetUpload('hit26')">↩ Reset to Preseason</button>
     </div>
     <div>
-      <div class="section-title">2026 Pitcher Projections (RoS)</div>
+      <div class="section-title"><span class="yr"></span> Pitcher Projections (RoS)</div>
       <div class="upload-zone" id="zone-pit26" onclick="document.getElementById('input-pit26').click()">
         <div class="upload-icon">⚾</div>
         <div class="upload-title">Pitcher WAR Projections</div>
@@ -1979,6 +1979,7 @@ buildBetLog();
 syncWarFromCloud();
 syncFromCloud();
 setPageTitle('season');
+document.querySelectorAll('.yr').forEach(e => { e.textContent = SEASON; });
 ['alltime-rec', 'season-rec-display'].forEach(animateCount);
 </script>
 
