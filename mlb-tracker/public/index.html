@@ -43,6 +43,12 @@
   /* TABS */
   .tabs { display: flex; background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; }
   .tab { padding: 12px 20px; font-size: 12px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; color: var(--text3); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; transition: all 0.2s; }
+  .plays-btn { background: var(--surface2); color: var(--accent2); border: 1px solid var(--border); border-radius: 4px; padding: 2px 8px; cursor: pointer; font-size: 12px; }
+  .plays-row td { background: var(--surface2); padding: 8px 12px; font-size: 12px; }
+  .play-item { padding: 5px 0; border-bottom: 1px solid var(--border); line-height: 1.4; }
+  .play-item:last-child { border-bottom: none; }
+  .play-good { color: var(--over); font-weight: bold; } .play-bad { color: var(--under); font-weight: bold; }
+  .play-item a { color: var(--accent2); }
   .tab.active { color: var(--accent2); border-bottom-color: var(--accent2); }
   .tab:hover:not(.active) { color: var(--text2); }
   .tab-content { display: none; padding: 20px; }
@@ -342,6 +348,7 @@
           <th>Score</th>
           <th>Result</th>
           <th>P&L</th>
+          <th>Plays</th>
         </tr>
       </thead>
       <tbody id="bet-log-body"></tbody>
@@ -1505,7 +1512,9 @@ function buildBetLog() {
       <td>${b.score}</td>
       <td>${resultHtml}</td>
       <td class="${pnlCls}">${pnlStr}</td>
-    </tr>`;
+      <td>${b.gameId ? `<button class="plays-btn" onclick="togglePlays('${String(b.gameId).replace(/[^0-9]/g,'')}', '${(b.betAbbr || '').replace(/[^A-Za-z]/g,'')}', '${(b.awayAbbr || '').replace(/[^A-Za-z]/g,'')}', this)">▶</button>` : ''}</td>
+    </tr>
+    <tr class="plays-row" id="plays-${String(b.gameId || '').replace(/[^0-9]/g,'')}" style="display:none"><td colspan="12"></td></tr>`;
   }).join('');
 
   // P&L chart — only resolved bets
@@ -1550,6 +1559,34 @@ async function checkOutcomes() {
   saveState();
   buildBetLog();
   spinner.style.display = 'none';
+}
+
+// Biggest win-probability swings of a game, with a video link each. Loaded only when you tap ▶.
+async function togglePlays(gameId, betAbbr, awayAbbr, btn) {
+  const row = document.getElementById('plays-' + gameId);
+  if (!row) return;
+  if (row.style.display !== 'none') { row.style.display = 'none'; btn.textContent = '▶'; return; }
+  row.style.display = '';
+  btn.textContent = '▼';
+  const cell = row.firstElementChild;
+  if (cell.dataset.loaded) return;
+  cell.textContent = 'Loading key plays…';
+  try {
+    const d = await callFn('plays', { gameId });
+    const betIsAway = betAbbr && awayAbbr ? betAbbr === awayAbbr : null;
+    const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    if (!d.plays.length) { cell.innerHTML = 'No play data yet. <a href="' + esc(d.gamedayUrl) + '" target="_blank" rel="noopener">Open Gameday</a>'; return; }
+    cell.innerHTML = d.plays.map(p => {
+      const forBet = betIsAway === null ? null : (betIsAway ? p.awaySwing : p.homeSwing); // + = good for the team you bet on
+      const cls = forBet === null ? '' : forBet >= 0 ? 'play-good' : 'play-bad';
+      const sw = forBet === null ? Math.abs(p.homeSwing).toFixed(1) + '%' : (forBet >= 0 ? '+' : '') + forBet.toFixed(1) + '%';
+      const vid = p.videoUrl ? ' <a href="' + esc(p.videoUrl) + '" target="_blank" rel="noopener">▶ video</a>' : '';
+      return '<div class="play-item"><span class="' + cls + '">' + sw + '</span> ' + esc(p.inning || '') + (p.score ? ' (' + esc(p.score) + ')' : '') + ' — ' + esc(p.description) + vid + '</div>';
+    }).join('') + '<div class="play-item"><a href="' + esc(d.gamedayUrl) + '" target="_blank" rel="noopener">Full game on MLB Gameday</a>' + (d.final ? '' : ' (game not final yet)') + '</div>';
+    cell.dataset.loaded = '1';
+  } catch (e) {
+    cell.textContent = 'Could not load plays right now. Try again in a moment.';
+  }
 }
 
 function clearBetLog() {
