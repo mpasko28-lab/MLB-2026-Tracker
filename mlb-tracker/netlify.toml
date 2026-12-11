@@ -2,6 +2,9 @@
   publish = "public"
   functions = "netlify/functions"
 
+[functions."autorun"]
+  schedule = "*/10 * * * *"
+
 [[headers]]
   for = "/*"
   [headers.values]
