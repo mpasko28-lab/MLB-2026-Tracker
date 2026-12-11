@@ -518,6 +518,9 @@ function saveState() {
 // The browser copy (localStorage) stays the fast, always-there view. Every change is also
 // saved online, and if this browser's copy is ever wiped it refills from the online copy on load.
 const SEASON = 2026;
+// The scheduled server run logs daily bets (so nothing is missed when the page is closed).
+// The page only displays them. Set to false to go back to logging from the page.
+const SERVER_LOGS_BETS = true;
 let cloudTimer = null;
 let pastSeasons = {}; // year -> {w, l}, loaded from the online backup
 
@@ -605,6 +608,40 @@ async function syncFromCloud() {
   } catch(e) {
     setCloudStatus(getPasscode() ? 'offline' : 'off');
   }
+}
+
+// Uploaded Steamer RoS CSVs are also saved online so the automatic run uses the same numbers as the page.
+async function pushWar(kind, data) {
+  const pass = getPasscode();
+  if (!pass) return;
+  try {
+    await fetch('/.netlify/functions/war', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-passcode': pass },
+      body: JSON.stringify({ kind, data })
+    });
+  } catch(e) {}
+}
+
+// If this browser has no uploaded projections (e.g. wiped), take the saved ones from the server.
+async function syncWarFromCloud() {
+  try {
+    const r = await fetch(`/.netlify/functions/war?_t=${Date.now()}`);
+    if (!r.ok) return;
+    const w = await r.json();
+    if (!uploadedHit26 && Array.isArray(w.hit26) && w.hit26.length) {
+      uploadedHit26 = w.hit26;
+      try { localStorage.setItem('mlb2026_hit26', JSON.stringify(w.hit26)); } catch(e) {}
+      document.getElementById('zone-hit26').classList.add('loaded');
+      document.getElementById('reset-hit26').style.display = '';
+    }
+    if (!uploadedPit26 && Array.isArray(w.pit26) && w.pit26.length) {
+      uploadedPit26 = w.pit26;
+      try { localStorage.setItem('mlb2026_pit26', JSON.stringify(w.pit26)); } catch(e) {}
+      document.getElementById('zone-pit26').classList.add('loaded');
+      document.getElementById('reset-pit26').style.display = '';
+    }
+  } catch(e) {}
 }
 
 function setupCloud() {
@@ -832,8 +869,7 @@ function buildSeasonTable() {
   }
   const hardCoded = HISTORY.find(h => h.year === SEASON);
   if (hardCoded && s26W + s26L === 0) { s26W = hardCoded.w; s26L = hardCoded.l; }
-  if (!hardCoded) { atW += s26W; atL += s26L;
-  }
+  if (!hardCoded) { atW += s26W; atL += s26L; }
   const totalGames = atW + atL;
   document.getElementById('alltime-rec').textContent = `${atW}-${atL}`;
   document.getElementById('alltime-pct').textContent = totalGames ? `${(atW/totalGames*100).toFixed(1)}%` : '—';
@@ -965,6 +1001,7 @@ async function loadTodaysGames() {
     for (const g of games) {
     renderGameCard(g, rosters, container);
     }
+    syncFromCloud(); // pick up bets the automatic run has logged
   } catch(e) {
     status.textContent = 'Error: ' + e.message;
     container.innerHTML = `<div class="note">Could not load games: ${e.message}. Season may not have started yet.</div>`;
@@ -1025,7 +1062,7 @@ function computeAndLogGame(g, rosters) {
     if (edge !== null && !isLiveOrFinal) {
       g._betFlag = true; g._betAbbr = betAbbr; g._edge = edge;
 
-      if (!seenGameIds.has(g.gameId)) {
+      if (!SERVER_LOGS_BETS && !seenGameIds.has(g.gameId)) {
         seenGameIds.add(g.gameId);
         const betML = betAbbr === g.awayAbbr ? awayML : homeML;
         const betWinPct = betAbbr === g.awayAbbr ? awayWinPct : homeWinPct;
@@ -1479,11 +1516,13 @@ function resetUpload(type) {
   if (type === 'hit26') {
     uploadedHit26 = null;
     localStorage.removeItem('mlb2026_hit26');
+    pushWar('hit26', null);
     document.getElementById('zone-hit26').classList.remove('loaded');
     document.getElementById('reset-hit26').style.display = 'none';
   } else {
     uploadedPit26 = null;
     localStorage.removeItem('mlb2026_pit26');
+    pushWar('pit26', null);
     document.getElementById('zone-pit26').classList.remove('loaded');
     document.getElementById('reset-pit26').style.display = 'none';
   }
@@ -1552,12 +1591,14 @@ function handleUpload(type, input) {
       document.getElementById('zone-hit26').classList.add('loaded');
       document.getElementById('reset-hit26').style.display = '';
       try { localStorage.setItem('mlb2026_hit26', JSON.stringify(parsed)); } catch(e) {}
+      pushWar('hit26', parsed);
     }
     if (type === 'pit26') {
       uploadedPit26 = parsed;
       document.getElementById('zone-pit26').classList.add('loaded');
       document.getElementById('reset-pit26').style.display = '';
       try { localStorage.setItem('mlb2026_pit26', JSON.stringify(parsed)); } catch(e) {}
+      pushWar('pit26', parsed);
     }
     renderUploadSummary(type, parsed);
   };
@@ -1617,6 +1658,7 @@ function showTab(id) {
 loadState();
 buildSeasonTable();
 buildBetLog();
+syncWarFromCloud();
 syncFromCloud();
 </script>
 
